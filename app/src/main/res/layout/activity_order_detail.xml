@@ -1,32 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F6F7F9">
 
-    <LinearLayout
+    <!-- ✨ TAMBAHKAN TOOLBAR INI -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="?attr/actionBarSize"
+        android:background="@android:color/white"
+        android:elevation="4dp"
+        app:title="Order Detail"
+        app:titleTextColor="@android:color/black"
+        app:navigationIcon="@drawable/ic_back"/>
 
-        <!-- HEADER -->
-        <include layout="@layout/layout_order_header"/>
+    <!-- ScrollView dengan content yang sudah ada -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-        <!-- CUSTOMER -->
-        <include layout="@layout/layout_customer_detail"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <!-- SERVICE -->
-        <include layout="@layout/layout_service_detail"/>
+            <!-- HEADER -->
+            <include layout="@layout/layout_order_header"/>
 
-        <!-- PAYMENT -->
-        <include layout="@layout/layout_payment_summary"/>
+            <!-- CUSTOMER -->
+            <include layout="@layout/layout_customer_detail"/>
 
-        <!-- ACTION BUTTON -->
-        <include layout="@layout/layout_order_action"/>
+            <!-- SERVICE -->
+            <include layout="@layout/layout_service_detail"/>
 
-        <!-- READY FOR PICKUP (muncul saat status SELESAI) -->
-        <include layout="@layout/include_status_ready"/>
+            <!-- PAYMENT -->
+            <include layout="@layout/layout_payment_summary"/>
 
-    </LinearLayout>
-</ScrollView>
+            <!-- ACTION BUTTON -->
+            <include layout="@layout/layout_order_action"/>
+
+            <!-- READY FOR PICKUP -->
+            <include layout="@layout/include_status_ready"/>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -10,6 +10,7 @@ public class HistoryOrder implements Serializable {
     public String detail;
     public String price;
     public String status;
+    public String statusCode;    // ✅ TAMBAH INI - Raw code (e.g., "DITERIMA")
     public String paymentStatus;
     public String time;
     public String note;

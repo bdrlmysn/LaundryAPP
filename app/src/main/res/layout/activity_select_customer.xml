@@ -20,7 +20,7 @@
     <!-- SEARCH -->
     <EditText
         android:id="@+id/etSearch"
-        android:hint="Search name, phone, or email..."
+        android:hint="Search name or phone..."
         android:background="@drawable/bg_search"
         android:padding="14dp"
         android:drawableStart="@android:drawable/ic_menu_search"

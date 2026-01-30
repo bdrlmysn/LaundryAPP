@@ -19,14 +19,38 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
-        <Button
-            android:id="@+id/btnNextStatus"
+        <!-- ✅ HORIZONTAL LAYOUT untuk 2 tombol berdampingan -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Next Status"
-            android:textColor="@android:color/white"
-            android:background="@drawable/bg_button_primary"/>
+            android:orientation="horizontal"
+            android:weightSum="2">
+
+            <!-- ✅ TOMBOL ROLLBACK (BARU) -->
+            <Button
+                android:id="@+id/btnRollbackStatus"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:text="Previus"
+                android:textColor="@android:color/white"
+                android:background="@drawable/bg_button_primary"
+                android:textAllCaps="false"/>
+
+            <!-- TOMBOL NEXT (sudah ada, cuma edit width) -->
+            <Button
+                android:id="@+id/btnNextStatus"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="Next Status"
+                android:textColor="@android:color/white"
+                android:background="@drawable/bg_button_primary"
+                android:textAllCaps="false"/>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvStatusFlow"

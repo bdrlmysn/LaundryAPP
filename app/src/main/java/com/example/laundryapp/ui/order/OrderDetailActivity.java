@@ -9,6 +9,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.widget.Toolbar;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.laundryapp.R;
@@ -18,6 +19,7 @@ import com.example.laundryapp.data.db.model.OrderEntity;
 import com.example.laundryapp.data.model.HistoryOrder;
 import com.example.laundryapp.util.FormatUtil;
 import com.example.laundryapp.util.LaundryLabel;
+import com.example.laundryapp.util.SessionManager;
 
 import java.net.URLEncoder;
 import java.util.Calendar;
@@ -28,7 +30,7 @@ public class OrderDetailActivity extends AppCompatActivity {
 
     private OrderDao orderDao;
     private OrderEntity order;
-
+    private SessionManager session;
     private TextView tvOrderId, tvStatus;
     private ProgressBar progressOrder;
 
@@ -39,6 +41,7 @@ public class OrderDetailActivity extends AppCompatActivity {
     private TextView tvSubtotal, tvTax, tvTotal, tvPaymentStatus, tvNote;
     private TextView tvTotalPrice; // fallback (lama)
     private Button btnNextStatus;
+    private Button btnRollbackStatus;
 
     private TextView tvStatusFlow;
     private List<String> flow;
@@ -51,6 +54,12 @@ public class OrderDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_order_detail);
 
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        session = new SessionManager(this);
         orderDao = new OrderDao(this);
 
         String orderCode = null;
@@ -95,7 +104,53 @@ public class OrderDetailActivity extends AppCompatActivity {
                 });
             }).start();
         });
+        // ===== ROLLBACK STATUS BUTTON (BARU) =====
+        btnRollbackStatus.setOnClickListener(v -> {
+            String prev = previousStatus(order.status);
+            if (prev == null) {
+                Toast.makeText(this, "Sudah di status awal, tidak bisa rollback", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
+            // CEK PERMISSION: Jika status DIAMBIL, hanya OWNER yang boleh rollback
+            if (LaundryLabel.ST_DIAMBIL.equals(order.status)) {
+                if (!session.isOwner()) {
+                    Toast.makeText(this, "Hanya OWNER yang bisa rollback dari status DIAMBIL", Toast.LENGTH_LONG).show();
+                    return;
+                }
+            }
+
+            // Konfirmasi rollback
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Rollback Status?")
+                    .setMessage("Yakin ingin kembali ke status: " + LaundryLabel.statusLabel(prev) + "?")
+                    .setPositiveButton("Ya, Rollback", (dialog, which) -> {
+                        btnRollbackStatus.setEnabled(false);
+                        btnNextStatus.setEnabled(false);
+
+                        new Thread(() -> {
+                            boolean ok = orderDao.updateStatus(order.orderCode, prev);
+                            if (ok) order = orderDao.getByOrderCode(order.orderCode);
+
+                            runOnUiThread(() -> {
+                                if (!ok || order == null) {
+                                    Toast.makeText(this, "Gagal rollback status", Toast.LENGTH_SHORT).show();
+                                    btnRollbackStatus.setEnabled(true);
+                                    btnNextStatus.setEnabled(true);
+                                    return;
+                                }
+
+                                order.type = LaundryLabel.normalizeType(order.type);
+                                flow = LaundryLabel.flowForType(order.type);
+
+                                render();
+                                Toast.makeText(this, "Status di-rollback ke → " + LaundryLabel.statusLabel(order.status), Toast.LENGTH_SHORT).show();
+                            });
+                        }).start();
+                    })
+                    .setNegativeButton("Batal", null)
+                    .show();
+        });
         if (btnReadyPickup != null) {
             btnReadyPickup.setOnClickListener(v -> {
                 if (order == null) return;
@@ -139,6 +194,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         tvTotalPrice = findViewById(R.id.tvTotalPrice);
 
         btnNextStatus = findViewById(R.id.btnNextStatus);
+        btnRollbackStatus = findViewById(R.id.btnRollbackStatus);
         tvStatusFlow = findViewById(R.id.tvStatusFlow);
 
         cardReadyPickup = findViewById(R.id.cardReadyPickup);
@@ -187,6 +243,23 @@ public class OrderDetailActivity extends AppCompatActivity {
         if (tvStatusFlow != null) tvStatusFlow.setText(LaundryLabel.flowText(flow));
 
         btnNextStatus.setEnabled(nextStatus(order.status) != null);
+
+        String prevStatus = previousStatus(order.status);
+        if (prevStatus == null) {
+            // Sudah di status awal, disable rollback
+            btnRollbackStatus.setEnabled(false);
+            btnRollbackStatus.setAlpha(0.5f);
+        } else if (LaundryLabel.ST_DIAMBIL.equals(order.status) && !session.isOwner()) {
+            // Status DIAMBIL dan user BUKAN owner
+            btnRollbackStatus.setEnabled(false);
+            btnRollbackStatus.setAlpha(0.5f);
+            btnRollbackStatus.setText("Privous (Owner Only)");
+        } else {
+            // Normal, boleh rollback
+            btnRollbackStatus.setEnabled(true);
+            btnRollbackStatus.setAlpha(1.0f);
+            btnRollbackStatus.setText("Privous");
+        }
 
         if (cardReadyPickup != null) {
             cardReadyPickup.setVisibility(LaundryLabel.ST_SELESAI.equals(order.status) ? View.VISIBLE : View.GONE);
@@ -268,5 +341,13 @@ public class OrderDetailActivity extends AppCompatActivity {
         } catch (Exception e) {
             Toast.makeText(this, "Gagal membuka WhatsApp", Toast.LENGTH_SHORT).show();
         }
+    }
+    private String previousStatus(String current) {
+        List<String> list = flow;
+        if (list == null || list.isEmpty()) list = LaundryLabel.STATUSES;
+
+        int idx = list.indexOf(current);
+        if (idx <= 0) return null; // sudah di awal atau tidak ditemukan
+        return list.get(idx - 1);
     }
 }

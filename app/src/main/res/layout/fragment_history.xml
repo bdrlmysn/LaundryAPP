@@ -14,6 +14,20 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"/>
 
+    <!-- ✅ SEARCH BAR (BARU) -->
+    <EditText
+        android:id="@+id/etSearchHistory"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Search Order ID or Customer Name..."
+        android:padding="14dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_search"
+        android:drawableStart="@android:drawable/ic_menu_search"
+        android:drawablePadding="8dp"
+        android:textSize="14sp"/>
+
+    <!-- RECYCLERVIEW -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHistory"
         android:layout_width="match_parent"
